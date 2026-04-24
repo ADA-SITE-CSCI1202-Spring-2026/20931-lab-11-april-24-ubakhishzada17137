@@ -208,3 +208,35 @@ public class LecturePrep {
 
     }
 }
+class SharedResource{
+    int value;
+    boolean bChanged;
+
+    public synchronized void set(int v) {
+        while (bChanged) {
+            try {
+                wait();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        this.value = v;
+        System.out.println("Producer set: " + value);
+        bChanged = true;
+        notify();
+    }
+
+    public synchronized int get() {
+        while (!bChanged) {
+            try {
+                wait();
+            } catch (InterruptedException e) {
+                Thread.currentThread().interrupt();
+            }
+        }
+        System.out.println("Consumer got: " + value);
+        bChanged = false;
+        notify();
+        return value;
+    }
+}
